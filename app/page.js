@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import RadarMobile from './radar-mobile';
 
 // ============================================================
 // PUBLIC TREND RADAR - page.js (versi klasifikasi per isu)
@@ -175,6 +176,12 @@ const FILTERS = {
 // Alamat editor Agora Vada. ENV NEXT_PUBLIC_EDITOR_URL (kalau diisi) akan menimpa alamat ini.
 const EDITOR_URL = (process.env.NEXT_PUBLIC_EDITOR_URL || 'https://agora-vada-javascript-theta.vercel.app').replace(/\/+$/, '');
 
+// Link tombol A untuk tampilan HP
+function editorHref(url, judul, domain) {
+  if (!EDITOR_URL || !url) return null;
+  return `${EDITOR_URL}/?url=${encodeURIComponent(url)}&judul=${encodeURIComponent(judul || '')}&sumber=${encodeURIComponent(domain || '')}`;
+}
+
 function EditorLink({ url, judul, domain, size = 36, radius = 8, bg = '#0d1117', fontSize = 16 }) {
   const style = { width: size, height: size, backgroundColor: bg, border: '1px solid #30363d', borderRadius: radius, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', fontSize, fontWeight: 800, color: '#f0883e', cursor: 'pointer', flexShrink: 0, padding: 0 };
   if (!EDITOR_URL || !url) {
@@ -218,6 +225,8 @@ export default function Page() {
   const [groupSimilar, setGroupSimilar] = useState(true);
   const [expandedClusters, setExpandedClusters] = useState({});
   const pendingFilterRef = useRef(null);
+  const [lastSync, setLastSync] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const fetchRadar = async () => {
@@ -225,13 +234,13 @@ export default function Page() {
       try {
         const res = await fetch(`/api/trend-radar?filter=${encodeURIComponent(trendTimeFilter)}`);
         const data = await res.json();
-        if (data?.topics) { setTrendTopics(data.topics); setFetchError(false); }
+        if (data?.topics) { setTrendTopics(data.topics); setFetchError(false); setLastSync(data.lastSync ? new Date(data.lastSync) : new Date()); }
         else setFetchError(true);
       } catch { setFetchError(true); }
       finally { setTrendLoading(false); }
     };
     fetchRadar();
-  }, [trendTimeFilter]);
+  }, [trendTimeFilter, reloadKey]);
 
   useEffect(() => {
     if (showDetail) document.body.style.overflow = 'hidden';
@@ -348,11 +357,28 @@ export default function Page() {
         .mono{font-family:'Geist Mono', ui-monospace, Menlo, monospace}
         button:focus-visible, a:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
         @media (max-width: 420px) { .brand-title { font-size: 25px !important; gap: 8px !important; } .brand-logo { width: 40px !important; height: 40px !important; } }
+        .mob-only { display: none; }
+        @media (max-width: 767px) { .desk-only { display: none !important; } .mob-only { display: block; } }
         .legend-btn:hover { color: #fff !important; text-decoration: underline; text-underline-offset: 3px; }
         ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: #0a0a0f; } ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
       `}</style>
 
-      <div style={{ width: '100%', maxWidth: '1360px', margin: '0 auto', padding: '20px 16px 80px 16px', backgroundColor: '#0a0a0f', minHeight: '100dvh' }}>
+      <div className="mob-only">
+        <RadarMobile
+          topics={analyzedTopics}
+          allTopic={allTopic}
+          trendTimeFilter={trendTimeFilter}
+          setTrendTimeFilter={setTrendTimeFilter}
+          loading={trendLoading}
+          fetchError={fetchError}
+          lastSync={lastSync}
+          onRefresh={() => setReloadKey(k => k + 1)}
+          onOpenTopic={(id) => { setSelectedTopicId(id); setShowDetail(true); }}
+          editorHref={editorHref}
+        />
+      </div>
+
+      <div className="desk-only" style={{ width: '100%', maxWidth: '1360px', margin: '0 auto', padding: '20px 16px 80px 16px', backgroundColor: '#0a0a0f', minHeight: '100dvh' }}>
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
           <h2 className="brand-title" style={{ fontSize: '32px', fontWeight: '800', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', whiteSpace: 'nowrap' }}>
             <img src="/logo.png" alt="" width={52} height={52} className="brand-logo" style={{ width: '52px', height: '52px', flexShrink: 0 }} />

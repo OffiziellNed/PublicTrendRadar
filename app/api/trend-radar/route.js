@@ -160,21 +160,21 @@ const POLITIK_MARKERS = [
 
 const TOPIC_META = {
   jakarta: { title: 'Jakarta', icon: '🏙️' },
-  nasional: { title: 'Berita Nasional', icon: '📰' },
-  bencana: { title: 'Bencana Terkini', icon: '🌋' },
+  nasional: { title: 'Nasional', icon: '📰' },
+  bencana: { title: 'Bencana', icon: '🌋' },
   pdip: { title: 'PDI Perjuangan', icon: '🐂' },
   megawati: { title: 'Megawati Soekarnoputri', icon: '👩‍🦳' },
   puan: { title: 'Puan Maharani', icon: '👩‍💼' },
   kritik_publik: { title: 'Kritik Publik', icon: '📢' },
   dedi_mulyadi: { title: 'Dedi Mulyadi / KDM', icon: '🌾' },
-  keluarga_jokowi: { title: 'Keluarga Jokowi', icon: '👨‍👩‍👧‍👦' },
+  keluarga_jokowi: { title: 'Jokowi', icon: '👨‍👩‍👧‍👦' },
   sosial: { title: 'Sosial & Viral', icon: '💬' },
   kriminal: { title: 'Kriminal', icon: '🦹' },
-  korupsi_kpk: { title: 'Berita Korupsi', icon: '💰' },
+  korupsi_kpk: { title: 'Korupsi', icon: '💰' },
   pendidikan: { title: 'Dunia Pendidikan', icon: '🎓' },
-  ekonomi_rakyat: { title: 'Ekonomi Rakyat', icon: '🛒' },
+  ekonomi_rakyat: { title: 'Ekonomi', icon: '🛒' },
   dpr: { title: 'DPR', icon: '🪑' },
-  program_pemerintah: { title: 'Program Pemerintah', icon: '🍱' },
+  program_pemerintah: { title: 'Program', icon: '🍱' },
 };
 
 const TOPIC_ORDER = ['jakarta','nasional','bencana','pdip','megawati','puan','kritik_publik','dedi_mulyadi','keluarga_jokowi','sosial','kriminal','korupsi_kpk','pendidikan','ekonomi_rakyat','dpr','program_pemerintah'];
@@ -490,6 +490,33 @@ export async function GET(req) {
     let hours = 3;
     if (filterRaw.includes('24')) hours = 24;
     else if (filterRaw.includes('6')) hours = 6;
+
+    // ---------- Mode pencarian (tab Cari): /api/trend-radar?q=kata ----------
+    // Mencari langsung ke Google News (24 jam terakhir), di luar 16 topik.
+    const q = (searchParams.get('q') || '').trim().slice(0, 80);
+    if (q) {
+      const SEARCH_HOURS = 24;
+      const r = await fetchSingleQuery(q, SEARCH_HOURS);
+      const maxMinutes = SEARCH_HOURS * 60 + GRACE_MINUTES;
+      const seen = new Set();
+      const headlines = [];
+      r.items.forEach((it, i) => {
+        const pub = new Date(it.pubDateStr);
+        if (isNaN(pub.getTime())) return;
+        const minutesAgo = Math.max(0, Math.floor((Date.now() - pub.getTime()) / 60000));
+        if (minutesAgo > maxMinutes) return;
+        const title = ((it.titleFull || '').split(' - ')[0] || it.titleFull || '').trim();
+        if (!title || seen.has(title.toLowerCase())) return;
+        seen.add(title.toLowerCase());
+        const url = (it.linkRaw || '').replace(/&amp;/g, '&');
+        headlines.push({ id: `cari-${i}`, source: (it.source || 'Google News').slice(0, 30), domain: it.domain, time: formatTimeAgo(minutesAgo), minutesAgo, title, url, link: url });
+      });
+      headlines.sort((a, b) => a.minutesAgo - b.minutesAgo);
+      return NextResponse.json(
+        { success: r.ok || headlines.length > 0, q, hours: SEARCH_HOURS, headlines: headlines.slice(0, 50), error: r.ok ? undefined : r.reason },
+        { status: 200, headers: { 'Cache-Control': headlines.length ? `public, s-maxage=${CACHE_SECONDS}` : 'no-store' } }
+      );
+    }
 
     const topics = await Promise.all(TOPIC_ORDER.map(async (id) => {
       const { items, totalQueries, failedQueries, failReasons, debug } = await fetchTopic(id, hours);
