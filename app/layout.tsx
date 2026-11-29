@@ -1,4 +1,23 @@
 import './globals.css';
+import type { Metadata, Viewport } from 'next';
+import PwaRegister from './pwa-register';
+
+export const metadata: Metadata = {
+  title: 'Public Trend Radar',
+  description: 'Monitoring isu publik terupdate',
+  applicationName: 'Trend Radar',
+  appleWebApp: { capable: true, title: 'Trend Radar', statusBarStyle: 'black-translucent' },
+  icons: {
+    icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
+  },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0a0a0f',
+};
 
 export default function RootLayout({
   children,
@@ -7,7 +26,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id">
-      <body>{children}</body>
+      <body>
+        {children}
+        <PwaRegister />
+      </body>
     </html>
   );
 }
