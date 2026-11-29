@@ -51,19 +51,14 @@ const TOPIC_QUERIES = {
   dedi_mulyadi: ['Dedi Mulyadi OR Gubernur Jawa Barat'],
   keluarga_jokowi: ['Jokowi OR Gibran OR Keluarga Jokowi'],
   sosial: [
-    'viral OR video viral OR tiktok viral OR viral medsos',
-    'fenomena sosial OR curhatan netizen OR curhat viral OR netizen heboh',
-    'kisah haru OR kisah mengharukan OR kisah inspiratif OR terharu OR bikin haru OR mengharukan',
-    'cerita unik OR kejadian unik OR tradisi unik OR ritual unik OR fenomena aneh OR anomali',
-    'di luar nalar OR gak masuk akal OR diluar nalar OR kejadian aneh OR ajaib OR absurd OR nyeleneh',
-    'kejadian lucu OR tingkah lucu OR kelakuan lucu OR aksi kocak OR kocak OR ngakak OR bikin ngakak OR lawak OR humor warga',
-    'emak-emak OR bapak-bapak OR bocil OR bocah OR kakek viral OR nenek viral OR ojol OR ojek online OR warga +62',
-    'kelakuan warga OR tingkah warga OR potret warga OR prank OR usil OR jahil OR hajatan OR arisan OR gotong royong',
-    'terharu OR syok OR kejutan OR kejutan ulang tahun OR ultah OR ulang tahun OR mengharukan',
-    'klarifikasi OR ramai diperbincangkan OR media sosial OR OB OR office boy OR renovasi OR cari kerja OR transjakarta OR seleb tiktok OR romantis banget OR tak sengaja',
-    'guru viral OR murid viral OR sekolah viral OR siswa viral OR dosen viral OR murid dihukum OR guru honorer viral',
-    'ojol viral OR driver ojol viral OR kurir viral OR satpam viral OR satpol pp viral OR parkir liar viral OR pungli viral OR sound horeg OR joget viral',
-    'tetangga viral OR kos viral OR kontrakan viral OR kelakuan tetangga OR warung viral OR minimarket viral OR minta maaf viral OR spill viral OR kepergok viral'
+    'viral OR video viral OR viral medsos OR viral TikTok OR jadi sorotan OR ramai diperbincangkan',
+    'netizen heboh OR warganet heboh OR netizen geram OR dirujak netizen OR trending OR FYP OR spill',
+    'pejabat viral OR flexing pejabat OR anak pejabat OR istri pejabat OR pamer harta OR mobil dinas viral OR patwal OR strobo OR sirine OR oknum arogan',
+    'kisah haru OR mengharukan OR kisah inspiratif OR bikin haru OR terharu viral',
+    'kejadian unik OR fenomena aneh OR di luar nalar OR nyeleneh OR absurd OR kocak OR bikin ngakak OR tingkah lucu',
+    'emak-emak viral OR bocil viral OR kakek viral OR nenek viral OR ojol viral OR kurir viral OR satpam viral OR satpol pp viral OR parkir liar viral',
+    'guru viral OR murid viral OR siswa viral OR tetangga viral OR warung viral OR minimarket viral OR kos viral OR kepergok viral',
+    'klarifikasi viral OR minta maaf viral OR sound horeg OR joget viral OR prank OR video detik-detik'
   ],
   kriminal: [
     'pembunuhan OR pembunuhan sadis',
@@ -114,27 +109,19 @@ const TOPIC_FILTERS = {
   pdip: ['pdip','pdi perjuangan','pdi-p'],
   megawati: ['megawati','mega soekarnoputri','ketua umum pdip','bu mega'],
   puan: ['puan maharani','puan','ketua dpr'],
-  kritik_publik: [
-    'kritik','kritikan','mengkritik','dikritik','kecam','mengecam','mengkecam','dikecam','kecaman','soroti','menyoroti','disoroti','sentil','menyentil','disentil','sindir','menyindir','disindir',
-    'demo','demonstrasi','unjuk rasa','aksi massa','protes','memprotes','diprotes',
-    'desak','mendesak','didesak','tuntut','menuntut','dituntut','mosi','lengser','copot','dicopot','pecat','dipecat','mundur',
-    'tolak','menolak','ditolak','penolakan','polemik','kontroversi','kontroversial','blunder',
-    'tuai kritik','banjir kritik','dihujat','hujat','hujatan',
-    'interpelasi','hak angket',
-    'boikot','petisi','suara rakyat','keluhan warga',
-    'geram','murka','protes keras','tantang','menantang','somasi','gugat','menggugat','digugat','gugatan',
-    'uji materi','judicial review','class action','maladministrasi','walk out','mogok','aksi kamisan'
-  ],
+  kritik_publik: [], // diisi dari KRITIK_KUAT + KRITIK_LEMAH di bawah
   dedi_mulyadi: ['dedi mulyadi','kdm','gubernur jawa barat','gubernur jabar','kang dedi'],
   keluarga_jokowi: ['jokowi','gibran','kaesang','bobby nasution','keluarga jokowi'],
   sosial: [
-    'viral','viralkan','video viral','tiktok','fenomena sosial','curhatan','curhat','netizen','warganet','kisah haru','haru','mengharukan','inspiratif','cerita unik','kejadian unik','tradisi unik','fenomena aneh','anomali','aneh',
-    'lucu','kocak','ngakak','bikin ngakak','lawak','humor','tingkah','kelakuan','aksi kocak','emak-emak','bapak-bapak','bocil','bocah','kakek','nenek','ojol','ojek','warga','warga +62','kelakuan warga','tingkah warga','potret warga',
-    'nyeleneh','absurd','ajaib','nyentrik','prank','usil','jahil','hajatan','arisan','gotong royong','di luar nalar','diluar nalar','gak masuk akal','meme',
-    'terharu','syok','kejutan','kejutan ulang tahun','ultah','ulang tahun','klarifikasi','ramai diperbincangkan','media sosial','medsos','ob','office boy','renovasi','bikin haru','cari kerja','transjakarta','seleb tiktok','selebgram','tak sengaja','salah kira','romantis','romantis banget','diperbincangkan','makan cat',
-    'guru','murid','sekolah','siswa','dosen','murid dihukum','guru honorer',
-    'driver ojol','kurir','satpam','satpol pp','parkir liar','pungli','sound horeg','joget','joget tiktok',
-    'tetangga','kos','kontrakan','kelakuan tetangga','warung','minimarket','minta maaf','spill','kepergok','klarifikasi minta maaf'
+    // sinyal viral / ramai di medsos
+    'viral','viralkan','diviralkan','video viral','heboh','geger','gempar','ramai','ramai-ramai','trending','fyp','medsos','media sosial',
+    'netizen','warganet','tiktok','jadi sorotan','disorot','diperbincangkan','ramai diperbincangkan','dirujak','dirujak netizen','spill',
+    'video','rekaman','terekam','detik-detik','klarifikasi','minta maaf','permintaan maaf',
+    // pejabat & aparat viral
+    'flexing','pamer','pamer harta','arogan','bentak','membentak','patwal','strobo','sirine','mobil dinas','oknum',
+    // nada cerita
+    'kisah haru','haru','terharu','mengharukan','bikin haru','inspiratif','unik','aneh','nyeleneh','absurd','ajaib','di luar nalar','diluar nalar',
+    'gak masuk akal','kocak','lucu','ngakak','bikin ngakak','lawak','prank','usil','jahil','kepergok','sound horeg','joget','gemas','syok'
   ],
   kriminal: [
     'kriminal','bunuh','dibunuh','membunuh','pembunuhan','pembunuh','narkoba','sabu','ganja','ekstasi','curanmor','maling','curi','mencuri','dicuri','pencuri','pencurian','rampok','merampok','dirampok','perampok','perampokan','begal','dibegal','pembegalan','jambret','dijambret',
@@ -154,9 +141,22 @@ Object.assign(TOPIC_FILTERS, {
 
 // Kata yang membuat judul DIBUANG dari topik tertentu
 const TOPIC_EXCLUDE = {
+  sosial: [
+    'link video','video full','full video','full durasi','download video','link download','video asli','link asli',
+    'zodiak','ramalan','shio','primbon','horoskop','tarot',
+    'motogp','formula 1','liga 1','liga inggris','premier league','persib','persija','timnas','sepak bola','sepakbola','badminton','bulutangkis'
+  ],
   pendidikan: ['sepak bola','sepakbola','liga','timnas'],
   ekonomi_rakyat: ['saham','ihsg','kripto','bitcoin'],
 };
+
+// Sosial & Viral: berita artis/seleb hanya masuk kalau ada kaitan politik
+const SOSIAL_GOSIP = ['artis','aktris','aktor','seleb','selebriti','selebritas','selebgram','penyanyi','youtuber','drakor','kpop','k-pop','idol','cerai','perceraian','gugat cerai','pacaran','mantan pacar','gosip'];
+const POLITIK_MARKERS = [
+  'pejabat','menteri','wamen','dpr','dprd','anggota dewan','caleg','partai','politik','politisi','politikus','pemerintah','presiden','wapres',
+  'prabowo','gibran','jokowi','kaesang','gubernur','bupati','wali kota','walikota','kampanye','pilkada','pemilu','komisaris','bumn',
+  'stafsus','staf khusus','istana','kementerian','duta','pilpres'
+];
 
 const TOPIC_META = {
   jakarta: { title: 'Jakarta', icon: '🏙️' },
@@ -196,7 +196,22 @@ const FOREIGN_BLACKLIST = [
   'trump','biden','putin','xi jinping','netanyahu','zelensky','marcos','anwar ibrahim'
 ];
 
-// Kritik Publik, lapis 2: judul harus menyebut PELAKU dari publik ATAU SASARAN pemerintah
+// Kritik Publik: kata KUAT cukup sendirian, kata LEMAH butuh pelaku publik / sasaran pemerintah
+const KRITIK_KUAT = [
+  'kritik','kritikan','mengkritik','dikritik','kritisi','mengkritisi','dikritisi','kecam','mengecam','mengkecam','dikecam','kecaman',
+  'soroti','menyoroti','disoroti','sentil','menyentil','disentil','sindir','menyindir','disindir','semprot','menyemprot','disemprot',
+  'demo','demonstrasi','unjuk rasa','aksi massa','protes','memprotes','diprotes','mosi tidak percaya','lengser','lengserkan',
+  'polemik','kontroversi','kontroversial','blunder','tuai kritik','banjir kritik','dihujat','hujat','hujatan','interpelasi','hak angket',
+  'boikot','petisi','geram','murka','protes keras','tantang','menantang','somasi','gugat','menggugat','digugat','gugatan',
+  'uji materi','judicial review','class action','maladministrasi','walk out','mogok','aksi kamisan','kriminalisasi','dikriminalisasi'
+];
+const KRITIK_LEMAH = [
+  'desak','mendesak','didesak','tuntut','menuntut','dituntut','copot','dicopot','pecat','dipecat','mundur','adili',
+  'tolak','menolak','ditolak','penolakan','suara rakyat','keluhan warga','keluhkan','mengeluhkan','pertanyakan','mempertanyakan','dipertanyakan'
+];
+TOPIC_FILTERS.kritik_publik = [...KRITIK_KUAT, ...KRITIK_LEMAH];
+
+// Kritik Publik, lapis 2 (untuk kata LEMAH): pelaku dari publik ATAU sasaran pemerintah/isu publik
 const KRITIK_PELAKU_SASARAN = [
   // pelaku dari publik
   'warga','masyarakat','rakyat','publik','netizen','warganet','massa','demonstran','pengunjuk rasa','peserta aksi','ormas','umat','mahasiswa','bem','bem si','buruh','pekerja','ojol','petani','nelayan',
@@ -206,8 +221,16 @@ const KRITIK_PELAKU_SASARAN = [
   'pemerintah','pemprov','pemkot','pemkab','pemda','presiden','prabowo','gibran','wapres','istana','menteri','kementerian',
   'dpr','dprd','dewan','wakil rakyat','pejabat','gubernur','bupati','wali kota','walikota','kebijakan','regulasi','ruu','uu','perpres',
   'perda','aparat','polisi','polri','tni','kapolri','kejaksaan','kejagung','kpk','bumn','danantara','mbg','anggaran','apbn','apbd',
-  'pajak','kenaikan','tarif','iuran','ump','umr','upah','proyek','program'
+  'pajak','kenaikan','tarif','iuran','ump','umr','upah','proyek','program',
+  'jokowi','kaesang','bobby','dinasti','oligarki','istana','negara','undang-undang','pasal','hukum','penegak hukum','kepolisian',
+  'kapolda','kapolres','jaksa','hakim','pengadilan','mk','ma','kpu','bawaslu','komisi','fraksi','senayan','kadis','dinas','kepala daerah',
+  'subsidi','bbm','harga','beras','bansos','pangan','listrik','bpjs','gaji','phk','ijazah','korupsi','koruptor','kekerasan','represif',
+  'intimidasi','penggusuran','tambang','izin','hutan','lingkungan','psn','tokoh','ulama','mui','pbnu','muhammadiyah','pgri','asosiasi',
+  'alumni','oposisi','relawan','reuni','tni','polri'
 ];
+
+// Pejabat yang mengkritik HAL NON-PEMERINTAH (mis. "Dedi Mulyadi Kritik Konten Promosi Mobil") dibuang
+const PEJABAT_PENGKRITIK = /^(dedi mulyadi|kdm|kang dedi|pramono( anung)?|prabowo|gibran|gubernur|wagub|bupati|wabup|wali ?kota|wawali|menteri|wamen|presiden|wapres|kapolri|kapolda|kapolres|pj|plt)\b[^,:]{0,40}?\b(kritik|mengkritik|kecam|mengecam|sentil|menyentil|sindir|menyindir|soroti|menyoroti|semprot|menyemprot)\b(.*)$/;
 
 // Penanda berita dalam negeri: judul dengan nama asing tetap lolos kalau juga menyebut ini
 const DOMESTIC_MARKERS = ['indonesia','ri','wni','kbri','jakarta','prabowo','jokowi','gibran','dpr','mpr','kemlu','istana'];
@@ -228,7 +251,10 @@ const TOPIC_MATCHERS = Object.fromEntries(Object.entries(TOPIC_FILTERS).map(([id
 const SPORT_MATCHER = buildMatcher(SPORT_BLACKLIST);
 const FOREIGN_MATCHER = buildMatcher(FOREIGN_BLACKLIST);
 const KRITIK_PELAKU_SASARAN_MATCHER = buildMatcher(KRITIK_PELAKU_SASARAN);
+const KRITIK_KUAT_MATCHER = buildMatcher(KRITIK_KUAT);
 const DOMESTIC_MATCHER = buildMatcher(DOMESTIC_MARKERS);
+const SOSIAL_GOSIP_MATCHER = buildMatcher(SOSIAL_GOSIP);
+const POLITIK_MATCHER = buildMatcher(POLITIK_MARKERS);
 const MEGAWATI_ATLET_MATCHER = buildMatcher(MEGAWATI_ATLET);
 const EXCLUDE_MATCHERS = Object.fromEntries(Object.entries(TOPIC_EXCLUDE).map(([id, kws]) => [id, buildMatcher(kws)]));
 
@@ -420,10 +446,15 @@ async function fetchTopic(topicId, hours) {
     if (topicId === 'kritik_publik') {
       if (SPORT_MATCHER.test(t)) { debug.blacklist++; continue; }
       if (FOREIGN_MATCHER.test(t) && !DOMESTIC_MATCHER.test(t)) { debug.blacklist++; continue; }
-      if (!KRITIK_PELAKU_SASARAN_MATCHER.test(t)) { debug.gagalKeyword++; continue; }
+      // kata lemah (mundur, tolak, desak, ...) butuh pelaku publik / sasaran pemerintah
+      if (!KRITIK_KUAT_MATCHER.test(t) && !KRITIK_PELAKU_SASARAN_MATCHER.test(t)) { debug.gagalKeyword++; continue; }
+      // pejabat mengkritik sesuatu di luar pemerintah -> bukan kritik publik
+      const pk = t.match(PEJABAT_PENGKRITIK);
+      if (pk && !KRITIK_PELAKU_SASARAN_MATCHER.test(pk[pk.length - 1])) { debug.gagalKeyword++; continue; }
     }
     if (topicId === 'megawati' && MEGAWATI_ATLET_MATCHER.test(t)) { debug.blacklist++; continue; }
     if (EXCLUDE_MATCHERS[topicId]?.test(t)) { debug.blacklist++; continue; }
+    if (topicId === 'sosial' && SOSIAL_GOSIP_MATCHER.test(t) && !POLITIK_MATCHER.test(t)) { debug.blacklist++; continue; }
 
     const url = linkRaw.replace(/&amp;/g, '&');
     items.push({
