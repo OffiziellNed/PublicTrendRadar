@@ -105,15 +105,15 @@ const CSS = `
 .m-sub-link { flex: 1; min-width: 0; text-decoration: none; color: inherit; padding: 6px 0; }
 .m-sub-t { font-size: 15px; color: #c9d1d9; line-height: 1.42; margin-top: 3px; }
 .m-mini { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; background: transparent; border: none; cursor: pointer; }
-.m-grid { padding: 14px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.m-tile { text-align: left; border-radius: 16px; border: 1px solid #252b35; background: #12161d; color: #e6edf3; padding: 10px 12px; min-height: 70px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-family: Geist, system-ui, sans-serif; }
-.m-tile .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.m-grid { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.m-tile { width: 100%; text-align: left; border-radius: 16px; border: 1px solid #252b35; background: #12161d; color: #e6edf3; padding: 0 14px 0 16px; min-height: 64px; display: flex; align-items: center; gap: 14px; cursor: pointer; font-family: Geist, system-ui, sans-serif; }
 .m-tile:disabled { opacity: 0.45; cursor: default; }
 .m-tile.err { border-color: #7f1d1d; }
-.m-tile .ic { font-size: 24px; line-height: 1; flex-shrink: 0; }
-.m-tile .nm { font-size: 16px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.m-tile .ct { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12.5px; color: #8b949e; }
-.m-tile.err .ct { color: #f87171; }
+.m-tile .ic { font-size: 28px; line-height: 1; flex-shrink: 0; width: 32px; text-align: center; }
+.m-tile .nm { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-tile .ct { flex-shrink: 0; min-width: 44px; height: 32px; padding: 0 10px; border-radius: 16px; background: #1b2028; color: #e6edf3; font: 700 16px 'Geist Mono', ui-monospace, monospace; display: inline-flex; align-items: center; justify-content: center; }
+.m-tile.zero .ct { background: transparent; color: #6e7681; }
+.m-tile.err .ct { background: rgba(127,29,29,0.35); color: #fca5a5; }
 .m-detail-head { padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #1b2028; position: sticky; top: 0; background: #0a0a0f; z-index: 5; }
 .m-detail-row { display: flex; align-items: center; gap: 12px; }
 .m-detail-t { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; margin: 0; line-height: 1.2; }
@@ -135,7 +135,6 @@ const CSS = `
 @media (max-width: 374px) {
   .m-brand img { width: 42px; height: 42px; }
   .m-title { font-size: 21px; }
-  .m-tile .nm { font-size: 15px; }
   .m-stat .n { font-size: 23px; } .m-stat .i { font-size: 20px; }
 }
 .m-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(13,17,23,0.97); border-top: 1px solid #1b2028; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -422,17 +421,15 @@ export default function RadarMobile({ topics, allTopic, trendTimeFilter, setTren
 
       {tab === 'topik' && (
         <div className="m-grid">
-          {(topics || []).length === 0 && <div className="m-empty" style={{ gridColumn: '1 / -1' }}>{loading ? 'Mengambil berita terbaru…' : 'Belum ada data.'}</div>}
+          {(topics || []).length === 0 && <div className="m-empty">{loading ? 'Mengambil berita terbaru…' : 'Belum ada data.'}</div>}
           {(topics || []).map(tp => {
             const total = tp.headlines?.length || 0;
             return (
-              <button key={tp.id} type="button" className={`m-tile${tp.error ? ' err' : ''}`} disabled={total === 0}
+              <button key={tp.id} type="button" className={`m-tile${tp.error ? ' err' : ''}${total === 0 ? ' zero' : ''}`} disabled={total === 0}
                 onClick={() => bukaTopik(tp.id)} aria-label={`${tp.title}: ${tp.error ? 'gagal ambil data' : total + ' berita'}`}>
                 <span className="ic" aria-hidden="true">{tp.icon}</span>
-                <span className="tx">
-                  <span className="nm">{tp.title}</span>
-                  <span className="ct">{tp.error ? 'gagal sync' : `${total} berita`}</span>
-                </span>
+                <span className="nm">{tp.title}</span>
+                <span className="ct" aria-hidden="true">{tp.error ? '!' : total}</span>
               </button>
             );
           })}
