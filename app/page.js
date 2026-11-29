@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 
 // ============================================================
 // PUBLIC TREND RADAR - page.js (versi klasifikasi per isu)
@@ -204,6 +204,9 @@ function IsuBadges({ c }) {
   );
 }
 
+// Id khusus untuk popup "semua topik" (dibuka dari legenda 🔥 ⚡ ❤️ 💬 di atas)
+const ALL_ID = '__semua_topik__';
+
 export default function Page() {
   const [trendTimeFilter, setTrendTimeFilter] = useState('3 Jam');
   const [trendTopics, setTrendTopics] = useState([]);
@@ -214,6 +217,7 @@ export default function Page() {
   const [activeFilter, setActiveFilter] = useState(null);
   const [groupSimilar, setGroupSimilar] = useState(true);
   const [expandedClusters, setExpandedClusters] = useState({});
+  const pendingFilterRef = useRef(null);
 
   useEffect(() => {
     const fetchRadar = async () => {
@@ -235,10 +239,49 @@ export default function Page() {
     return () => { document.body.style.overflow = 'auto'; };
   }, [showDetail]);
 
-  useEffect(() => { setActiveFilter(null); setExpandedClusters({}); }, [selectedTopicId]);
+  useEffect(() => {
+    setActiveFilter(selectedTopicId === ALL_ID ? pendingFilterRef.current : null);
+    setExpandedClusters({});
+  }, [selectedTopicId]);
+
+  // Buka popup berisi semua isu dari semua topik dengan kategori tertentu
+  const openKategori = (key) => {
+    pendingFilterRef.current = key;
+    setActiveFilter(key);
+    setExpandedClusters({});
+    setSelectedTopicId(ALL_ID);
+    setShowDetail(true);
+  };
 
   const analyzedTopics = useMemo(() => trendTopics.map(analyzeTopic), [trendTopics]);
-  const selectedTopic = useMemo(() => analyzedTopics.find(t => t.id === selectedTopicId) || null, [analyzedTopics, selectedTopicId]);
+  // Gabungan isu dari semua topik (isu yang sama di beberapa topik hanya dihitung sekali)
+  const allTopic = useMemo(() => {
+    const map = new Map();
+    analyzedTopics.forEach(tp => tp.analyzed.forEach(c => {
+      const key = c.title.toLowerCase();
+      const item = { ...c, id: `all-${tp.id}-${c.id}`, topicTitle: tp.title, topicIcon: tp.icon };
+      const prev = map.get(key);
+      if (!prev || item.heat > prev.heat) map.set(key, item);
+    }));
+    const analyzed = [...map.values()];
+    return {
+      id: ALL_ID,
+      title: 'Semua Topik',
+      icon: '🧭',
+      analyzed,
+      headlines: analyzed.flatMap(c => c.headlines),
+      counts: {
+        hot: analyzed.filter(c => c.kategori === 'hot').length,
+        potensi: analyzed.filter(c => c.kategori === 'potensi').length,
+        positif: analyzed.filter(c => c.sentiment === 'positif').length,
+        kutipan: analyzed.filter(c => c.isKutipan).length,
+      },
+    };
+  }, [analyzedTopics]);
+
+  const selectedTopic = useMemo(() => (
+    selectedTopicId === ALL_ID ? allTopic : (analyzedTopics.find(t => t.id === selectedTopicId) || null)
+  ), [analyzedTopics, allTopic, selectedTopicId]);
 
   const displayClusters = useMemo(() => {
     if (!selectedTopic) return [];
@@ -304,6 +347,7 @@ export default function Page() {
         * { font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; box-sizing: border-box; }
         .mono{font-family:'Geist Mono', ui-monospace, Menlo, monospace}
         button:focus-visible, a:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+        .legend-btn:hover { color: #fff !important; text-decoration: underline; text-underline-offset: 3px; }
         ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: #0a0a0f; } ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
       `}</style>
 
@@ -320,7 +364,11 @@ export default function Page() {
             </div>
           </div>
           <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '11px', color: '#8b949e' }}>
-            {Object.values(FILTERS).map(f => <span key={f.label} title={f.desc}>{f.icon} {f.label}</span>)}
+            {Object.entries(FILTERS).map(([key, f]) => (
+              <button key={key} className="legend-btn" onClick={() => openKategori(key)} title={`Lihat semua ${f.label} dari semua topik — ${f.desc}`} style={{ background: 'none', border: 'none', padding: 0, color: 'inherit', fontSize: 'inherit', cursor: 'pointer' }}>
+                {f.icon} {f.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -420,7 +468,7 @@ export default function Page() {
                     <div key={cluster.id} style={{ borderRadius: '12px', backgroundColor: '#161b22', border: cluster.kategori === 'hot' ? '1px solid #7c2d12' : '1px solid #30363d', overflow: 'hidden' }}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '14px' }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div className="mono" style={{ fontSize: '11px', color: '#8b949e' }}>{cluster.source} • {cluster.time}</div>
+                          <div className="mono" style={{ fontSize: '11px', color: '#8b949e' }}>{cluster.topicTitle ? <span style={{ color: '#c9d1d9' }}>{cluster.topicIcon} {cluster.topicTitle} • </span> : null}{cluster.source} • {cluster.time}</div>
                           <div style={{ fontSize: '13px', fontWeight: '600', marginTop: '4px', lineHeight: '1.4' }}>{cluster.title}</div>
                           <IsuBadges c={cluster} />
                         </div>
