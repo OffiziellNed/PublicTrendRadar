@@ -1,6 +1,6 @@
 // Service worker Trend Radar: selalu ambil data terbaru dari internet,
 // dan pakai salinan terakhir kalau HP sedang offline.
-const VERSION = 'radar-v1';
+const VERSION = 'radar-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {

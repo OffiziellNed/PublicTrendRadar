@@ -347,13 +347,17 @@ export default function Page() {
         * { font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; box-sizing: border-box; }
         .mono{font-family:'Geist Mono', ui-monospace, Menlo, monospace}
         button:focus-visible, a:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+        @media (max-width: 420px) { .brand-title { font-size: 25px !important; gap: 8px !important; } .brand-logo { width: 40px !important; height: 40px !important; } }
         .legend-btn:hover { color: #fff !important; text-decoration: underline; text-underline-offset: 3px; }
         ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: #0a0a0f; } ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
       `}</style>
 
       <div style={{ width: '100%', maxWidth: '1360px', margin: '0 auto', padding: '20px 16px 80px 16px', backgroundColor: '#0a0a0f', minHeight: '100dvh' }}>
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '32px', fontWeight: '800' }}>Public Trend Radar</h2>
+          <h2 className="brand-title" style={{ fontSize: '32px', fontWeight: '800', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', whiteSpace: 'nowrap' }}>
+            <img src="/logo.png" alt="" width={52} height={52} className="brand-logo" style={{ width: '52px', height: '52px', flexShrink: 0 }} />
+            <span>Public Trend Radar</span>
+          </h2>
           <p style={{ color: '#8b949e', fontSize: '14px', marginTop: '6px' }}>Monitoring isu publik terupdate - REAL TIME.</p>
           <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {['3 Jam', '6 Jam', '24 Jam'].map(f => (

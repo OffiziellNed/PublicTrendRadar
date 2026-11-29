@@ -10,7 +10,7 @@ export default function manifest() {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#0a0a0f',
+    background_color: '#141414', // sama dengan latar ikon
     theme_color: '#0a0a0f',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
