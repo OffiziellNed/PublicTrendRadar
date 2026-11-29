@@ -44,8 +44,8 @@ const TOPIC_QUERIES = {
     'tuai kritik OR banjir kritik OR panen kritik OR tuai kecaman OR dihujat OR dikecam OR kecaman publik OR viral dikecam',
     'desak mundur OR tuntut mundur OR desak copot OR tuntut copot OR mosi tidak percaya OR lengser',
     'tolak RUU OR tolak kebijakan OR tolak kenaikan OR protes kebijakan OR polemik OR kontroversi OR blunder OR boikot kebijakan',
-    'DPR kritik OR DPRD kritik OR anggota dewan kritik OR legislator kritik OR interpelasi OR hak angket OR DPR kecam',
-    'boikot OR petisi OR tagar protes OR suara rakyat OR keluhan warga OR aspirasi rakyat OR kritik kebijakan',
+    'YLBHI OR KontraS OR ICW OR Amnesty International Indonesia OR LBH OR Walhi OR AJI OR SAFEnet OR BEM SI OR Komnas HAM',
+    'boikot OR petisi OR tagar protes OR keluhan warga OR somasi OR uji materi OR gugat ke MK OR class action OR Ombudsman maladministrasi',
     'pengamat kritik OR pakar kritik OR aktivis kritik OR LSM kritik OR soroti kebijakan OR sindir OR sentil OR kecam kebijakan'
   ],
   dedi_mulyadi: ['Dedi Mulyadi OR Gubernur Jawa Barat'],
@@ -121,7 +121,9 @@ const TOPIC_FILTERS = {
     'tolak','menolak','ditolak','penolakan','polemik','kontroversi','kontroversial','blunder',
     'tuai kritik','banjir kritik','dihujat','hujat','hujatan',
     'interpelasi','hak angket',
-    'boikot','petisi','suara rakyat','keluhan warga','aspirasi','pengamat','pakar'
+    'boikot','petisi','suara rakyat','keluhan warga',
+    'geram','murka','protes keras','tantang','menantang','somasi','gugat','menggugat','digugat','gugatan',
+    'uji materi','judicial review','class action','maladministrasi','walk out','mogok','aksi kamisan'
   ],
   dedi_mulyadi: ['dedi mulyadi','kdm','gubernur jawa barat','gubernur jabar','kang dedi'],
   keluarga_jokowi: ['jokowi','gibran','kaesang','bobby nasution','keluarga jokowi'],
@@ -188,8 +190,27 @@ const SPORT_BLACKLIST = [
 const FOREIGN_BLACKLIST = [
   'singapura','malaysia','thailand','filipina','vietnam','kamboja','myanmar','laos','brunei',
   'china','tiongkok','amerika serikat','britania raya','australia','jepang','korea selatan','korea utara',
-  'rusia','ukraina','iran','irak','suriah','turki','qatar','arab saudi','uni emirat arab','uea'
+  'rusia','ukraina','iran','irak','suriah','turki','qatar','arab saudi','uni emirat arab','uea',
+  // kota & tokoh asing yang sering muncul di judul
+  'as','amerika','manila','washington','beijing','moskow','tokyo','seoul','bangkok','kuala lumpur','canberra','tel aviv','teheran',
+  'trump','biden','putin','xi jinping','netanyahu','zelensky','marcos','anwar ibrahim'
 ];
+
+// Kritik Publik, lapis 2: judul harus menyebut PELAKU dari publik ATAU SASARAN pemerintah
+const KRITIK_PELAKU_SASARAN = [
+  // pelaku dari publik
+  'warga','masyarakat','rakyat','publik','netizen','warganet','massa','demonstran','pengunjuk rasa','peserta aksi','ormas','umat','mahasiswa','bem','bem si','buruh','pekerja','ojol','petani','nelayan',
+  'guru','honorer','emak-emak','ibu-ibu','aktivis','lsm','koalisi','masyarakat sipil','serikat','pengamat','pakar','akademisi','ekonom',
+  'ylbhi','lbh','kontras','icw','amnesty','walhi','aji','safenet','komnas ham','ombudsman','lokataru','greenpeace','imparsial','kpai','ylki',
+  // sasaran pemerintah
+  'pemerintah','pemprov','pemkot','pemkab','pemda','presiden','prabowo','gibran','wapres','istana','menteri','kementerian',
+  'dpr','dprd','dewan','wakil rakyat','pejabat','gubernur','bupati','wali kota','walikota','kebijakan','regulasi','ruu','uu','perpres',
+  'perda','aparat','polisi','polri','tni','kapolri','kejaksaan','kejagung','kpk','bumn','danantara','mbg','anggaran','apbn','apbd',
+  'pajak','kenaikan','tarif','iuran','ump','umr','upah','proyek','program'
+];
+
+// Penanda berita dalam negeri: judul dengan nama asing tetap lolos kalau juga menyebut ini
+const DOMESTIC_MARKERS = ['indonesia','ri','wni','kbri','jakarta','prabowo','jokowi','gibran','dpr','mpr','kemlu','istana'];
 
 const MEGAWATI_ATLET = ['voli','volley','pevoli','hangestri','red sparks','megatron','proliga','timnas voli','atlet voli','voli putri'];
 
@@ -206,6 +227,8 @@ function buildMatcher(keywords) {
 const TOPIC_MATCHERS = Object.fromEntries(Object.entries(TOPIC_FILTERS).map(([id, kws]) => [id, buildMatcher(kws)]));
 const SPORT_MATCHER = buildMatcher(SPORT_BLACKLIST);
 const FOREIGN_MATCHER = buildMatcher(FOREIGN_BLACKLIST);
+const KRITIK_PELAKU_SASARAN_MATCHER = buildMatcher(KRITIK_PELAKU_SASARAN);
+const DOMESTIC_MATCHER = buildMatcher(DOMESTIC_MARKERS);
 const MEGAWATI_ATLET_MATCHER = buildMatcher(MEGAWATI_ATLET);
 const EXCLUDE_MATCHERS = Object.fromEntries(Object.entries(TOPIC_EXCLUDE).map(([id, kws]) => [id, buildMatcher(kws)]));
 
@@ -395,7 +418,9 @@ async function fetchTopic(topicId, hours) {
     if (matcher && !matcher.test(t)) { debug.gagalKeyword++; continue; }
 
     if (topicId === 'kritik_publik') {
-      if (SPORT_MATCHER.test(t) || FOREIGN_MATCHER.test(t)) { debug.blacklist++; continue; }
+      if (SPORT_MATCHER.test(t)) { debug.blacklist++; continue; }
+      if (FOREIGN_MATCHER.test(t) && !DOMESTIC_MATCHER.test(t)) { debug.blacklist++; continue; }
+      if (!KRITIK_PELAKU_SASARAN_MATCHER.test(t)) { debug.gagalKeyword++; continue; }
     }
     if (topicId === 'megawati' && MEGAWATI_ATLET_MATCHER.test(t)) { debug.blacklist++; continue; }
     if (EXCLUDE_MATCHERS[topicId]?.test(t)) { debug.blacklist++; continue; }
