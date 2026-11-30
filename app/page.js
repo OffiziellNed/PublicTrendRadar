@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import RadarMobile from './radar-mobile';
+import { AdminModal } from './admin-panel';
 import LoginScreen from './login-screen';
 
 // ============================================================
@@ -218,13 +219,13 @@ const ALL_ID = '__semua_topik__';
 // ---------- Gerbang login ----------
 // Cek tiket login dulu; kalau belum masuk (atau dikeluarkan karena login di perangkat lain) tampilkan layar masuk.
 export default function Page() {
-  const [auth, setAuth] = useState({ state: 'checking', user: '' });
+  const [auth, setAuth] = useState({ state: 'checking', user: '', role: '' });
 
   useEffect(() => {
     let alive = true;
-    fetch('/api/auth/me', { cache: 'no-store' })
+    fetch('/api/auth/me?open=1', { cache: 'no-store' })
       .then(r => r.json().then(d => ({ ok: r.ok, d })))
-      .then(({ ok, d }) => { if (!alive) return; setAuth(ok && d.ok ? { state: 'ok', user: d.user } : { state: d?.reason === 'kicked' ? 'kicked' : 'login', user: d?.user || '' }); })
+      .then(({ ok, d }) => { if (!alive) return; setAuth(ok && d.ok ? { state: 'ok', user: d.user, role: d.role || '' } : { state: d?.reason === 'kicked' ? 'kicked' : 'login', user: d?.user || '' }); })
       .catch(() => { if (alive) setAuth({ state: 'login', user: '' }); });
     return () => { alive = false; };
   }, []);
@@ -264,14 +265,15 @@ export default function Page() {
         key={auth.state}
         kicked={auth.state === 'kicked'}
         kickedUser={auth.user}
-        onSuccess={(user) => setAuth({ state: 'ok', user })}
+        onSuccess={(user, role) => setAuth({ state: 'ok', user, role: role || '' })}
       />
     );
   }
-  return <RadarApp onUnauthorized={(reason, user) => setAuth({ state: reason === 'kicked' ? 'kicked' : 'login', user: user || auth.user })} />;
+  return <RadarApp isAdmin={auth.role === 'admin'} onUnauthorized={(reason, user) => setAuth({ state: reason === 'kicked' ? 'kicked' : 'login', user: user || auth.user })} />;
 }
 
-function RadarApp({ onUnauthorized }) {
+function RadarApp({ onUnauthorized, isAdmin = false }) {
+  const [showAdmin, setShowAdmin] = useState(false);
   const [trendTimeFilter, setTrendTimeFilter] = useState('3 Jam');
   const [trendTopics, setTrendTopics] = useState([]);
   const [trendLoading, setTrendLoading] = useState(false);
@@ -433,8 +435,11 @@ function RadarApp({ onUnauthorized }) {
           onRefresh={() => setReloadKey(k => k + 1)}
           onOpenTopic={(id) => { setSelectedTopicId(id); setShowDetail(true); }}
           editorHref={editorHref}
+          isAdmin={isAdmin}
         />
       </div>
+
+      {isAdmin && showAdmin && <AdminModal onClose={() => setShowAdmin(false)} />}
 
       <div className="desk-only" style={{ width: '100%', maxWidth: '1360px', margin: '0 auto', padding: '20px 16px 80px 16px', backgroundColor: '#0a0a0f', minHeight: '100dvh' }}>
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
@@ -450,6 +455,9 @@ function RadarApp({ onUnauthorized }) {
             <div style={{ padding: '6px 14px', borderRadius: '20px', fontSize: '11px', backgroundColor: '#161b22', border: '1px solid #30363d', color: fetchError ? '#f87171' : '#22c55e' }} className="mono">
               ● {trendLoading ? 'sync...' : fetchError ? 'Gagal sync' : 'LIVE ON'}
             </div>
+            {isAdmin && (
+              <button onClick={() => setShowAdmin(true)} style={{ padding: '7px 16px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', border: '1px solid #1f6feb', backgroundColor: '#161b22', color: '#79c0ff', cursor: 'pointer' }}>Admin</button>
+            )}
           </div>
           <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '11px', color: '#8b949e' }}>
             {Object.entries(FILTERS).map(([key, f]) => (

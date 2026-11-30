@@ -64,7 +64,7 @@ export default function LoginScreen({ kicked = false, kickedUser = '', onSuccess
         body: JSON.stringify({ username, password, remember }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) { setPassword(''); onSuccess?.(data.user); return; }
+      if (res.ok && data.ok) { setPassword(''); onSuccess?.(data.user, data.role); return; }
       setError(data.error || 'Gagal masuk. Coba lagi.');
       setPassword('');
     } catch {

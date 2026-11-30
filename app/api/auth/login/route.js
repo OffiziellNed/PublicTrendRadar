@@ -1,4 +1,4 @@
-import { checkCredentials, createToken, sessionCookie, setActiveSession, newSessionId, isLocked, noteFail, clearFails } from '../../../../lib/auth';
+import { checkCredentials, createToken, sessionCookie, recordLogin, deviceLabel, newSessionId, loginConfigured, isLocked, noteFail, clearFails } from '../../../../lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,11 +15,12 @@ export async function POST(req) {
   const password = String(body.password || '');
   const remember = body.remember !== false;
 
-  if (!process.env.APP_USER || !process.env.APP_PASSWORD || !process.env.SESSION_SECRET) {
-    return json({ ok: false, error: 'Login belum diatur di server (APP_USER / APP_PASSWORD / SESSION_SECRET).' }, 500);
+  if (!loginConfigured()) {
+    return json({ ok: false, error: 'Login belum diatur di server (APP_USERS / SESSION_SECRET).' }, 500);
   }
 
-  if (!checkCredentials(username, password)) {
+  const acc = checkCredentials(username, password);
+  if (!acc) {
     noteFail(ip);
     await new Promise(r => setTimeout(r, 700)); // perlambat tebak-tebakan
     return json({ ok: false, error: 'Username atau kode akses salah. Coba lagi.' }, 401);
@@ -29,10 +30,10 @@ export async function POST(req) {
   const sid = newSessionId();
   const iat = Date.now();
   try {
-    await setActiveSession(sid, iat);
+    await recordLogin(acc.u, sid, deviceLabel(req));
   } catch (e) {
     return json({ ok: false, error: 'Gagal menyimpan sesi. Coba lagi sebentar.' }, 500);
   }
-  const token = createToken(process.env.APP_USER, sid, iat);
-  return json({ ok: true, user: process.env.APP_USER }, 200, { 'Set-Cookie': sessionCookie(token, remember) });
+  const token = createToken(acc.u, sid, iat);
+  return json({ ok: true, user: acc.u, role: acc.role }, 200, { 'Set-Cookie': sessionCookie(token, remember) });
 }

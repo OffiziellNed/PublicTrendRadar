@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useMemo } from 'react';
+import { AdminTab } from './admin-panel';
 
 // ============================================================
 // Tampilan HP Monitoring Isu Publik: tab Dashboard, Topik, Cari,
@@ -140,6 +141,7 @@ const CSS = `
 .m-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(13,17,23,0.97); border-top: 1px solid #1b2028; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .m-nav button { height: 72px; border: none; background: transparent; color: #8b949e; font: 600 13px Geist, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
 .m-nav button[aria-current="page"] { color: #e6edf3; }
+.m-nav.adm { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 `;
 
 const IconRefresh = ({ spin }) => (
@@ -159,6 +161,9 @@ const IconGrid = () => (
 );
 const IconSearch = ({ size = 24, color = 'currentColor' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+);
+const IconAdmin = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"></path><circle cx="12" cy="10" r="2.5"></circle><path d="M8.5 16a4 4 0 0 1 7 0"></path></svg>
 );
 const IconGlobe = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18"></path><path d="M12 3a14 14 0 0 0 0 18"></path></svg>
@@ -238,7 +243,7 @@ function HasilCard({ h, q, editorHref }) {
   );
 }
 
-export default function RadarMobile({ topics, allTopic, trendTimeFilter, setTrendTimeFilter, loading, fetchError, lastSync, onRefresh, editorHref }) {
+export default function RadarMobile({ topics, allTopic, trendTimeFilter, setTrendTimeFilter, loading, fetchError, lastSync, onRefresh, editorHref, isAdmin = false }) {
   const [tab, setTab] = useState('dashboard');
   const [kategori, setKategori] = useState('hot');
   const [openTopicId, setOpenTopicId] = useState(null);
@@ -250,7 +255,8 @@ export default function RadarMobile({ topics, allTopic, trendTimeFilter, setTren
 
   // Ingat posisi terakhir (mis. setelah tap A lalu kembali dari editor)
   useEffect(() => {
-    setTab(load('session', 'radar-tab', 'dashboard'));
+    const t = load('session', 'radar-tab', 'dashboard');
+    setTab(t === 'admin' && !isAdmin ? 'dashboard' : t);
     setKategori(load('session', 'radar-kategori', 'hot'));
     setOpenTopicId(load('session', 'radar-topik', null));
     setRecent(load('local', 'radar-recent', []));
@@ -401,9 +407,9 @@ export default function RadarMobile({ topics, allTopic, trendTimeFilter, setTren
     <div className="m-root">
       <style>{CSS}</style>
 
-      {tab !== 'cari' && header}
+      {tab !== 'cari' && tab !== 'admin' && header}
 
-      {fetchError && !loading && tab !== 'cari' && (
+      {fetchError && !loading && tab !== 'cari' && tab !== 'admin' && (
         <div style={{ padding: '0 16px 10px' }}><div className="m-banner">Data radar tidak bisa diambil. Tekan tombol perbarui di kanan atas.</div></div>
       )}
 
@@ -482,10 +488,20 @@ export default function RadarMobile({ topics, allTopic, trendTimeFilter, setTren
         </>
       )}
 
-      <nav className="m-nav" aria-label="Navigasi utama">
+      {tab === 'admin' && isAdmin && (
+        <>
+          <header className="m-head">
+            <h1 className="m-title">Admin</h1>
+          </header>
+          <div className="m-body"><AdminTab /></div>
+        </>
+      )}
+
+      <nav className={`m-nav${isAdmin ? ' adm' : ''}`} aria-label="Navigasi utama">
         <button type="button" aria-current={tab === 'dashboard' ? 'page' : undefined} onClick={() => gantiTab('dashboard')}><IconDash />Dashboard</button>
         <button type="button" aria-current={tab === 'topik' ? 'page' : undefined} onClick={() => gantiTab('topik')}><IconGrid />Topik</button>
         <button type="button" aria-current={tab === 'cari' ? 'page' : undefined} onClick={() => gantiTab('cari')}><IconSearch />Cari</button>
+        {isAdmin && <button type="button" aria-current={tab === 'admin' ? 'page' : undefined} onClick={() => gantiTab('admin')}><IconAdmin />Admin</button>}
       </nav>
     </div>
   );
