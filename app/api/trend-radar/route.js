@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkSession } from '../../../lib/auth';
 
 // Jalankan function di Singapura (lebih dekat ke Indonesia) dan beri waktu cukup
 export const preferredRegion = 'sin1';
@@ -481,7 +482,26 @@ async function fetchTopic(topicId, hours) {
 }
 
 // ---------- Handler ----------
+// Cache di memori server (CDN tidak boleh menyimpan, karena data hanya untuk yang sudah login)
+const MEM = new Map();
+const PRIVATE = 'private, no-store';
+function fromMem(key) {
+  const hit = MEM.get(key);
+  return hit && Date.now() - hit.at < CACHE_SECONDS * 1000 ? hit.body : null;
+}
+function toMem(key, body) {
+  MEM.set(key, { at: Date.now(), body });
+  if (MEM.size > 60) MEM.delete(MEM.keys().next().value);
+}
+
 export async function GET(req) {
+  // ---------- Wajib login ----------
+  let session;
+  try { session = await checkSession(req); } catch { session = { ok: false, reason: 'login' }; }
+  if (!session.ok) {
+    return NextResponse.json({ success: false, reason: session.reason, user: session.user, topics: [] }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  }
+
   try {
     const { searchParams } = new URL(req.url);
     const filterRaw = searchParams.get('filter') || '3 Jam';
@@ -495,6 +515,8 @@ export async function GET(req) {
     // Mencari langsung ke Google News (24 jam terakhir), di luar 16 topik.
     const q = (searchParams.get('q') || '').trim().slice(0, 80);
     if (q) {
+      const cachedQ = fromMem('q:' + q.toLowerCase());
+      if (cachedQ) return NextResponse.json(cachedQ, { status: 200, headers: { 'Cache-Control': PRIVATE } });
       const SEARCH_HOURS = 24;
       const r = await fetchSingleQuery(q, SEARCH_HOURS);
       const maxMinutes = SEARCH_HOURS * 60 + GRACE_MINUTES;
@@ -512,11 +534,14 @@ export async function GET(req) {
         headlines.push({ id: `cari-${i}`, source: (it.source || 'Google News').slice(0, 30), domain: it.domain, time: formatTimeAgo(minutesAgo), minutesAgo, title, url, link: url });
       });
       headlines.sort((a, b) => a.minutesAgo - b.minutesAgo);
-      return NextResponse.json(
-        { success: r.ok || headlines.length > 0, q, hours: SEARCH_HOURS, headlines: headlines.slice(0, 50), error: r.ok ? undefined : r.reason },
-        { status: 200, headers: { 'Cache-Control': headlines.length ? `public, s-maxage=${CACHE_SECONDS}` : 'no-store' } }
-      );
+      const bodyQ = { success: r.ok || headlines.length > 0, q, hours: SEARCH_HOURS, headlines: headlines.slice(0, 50), error: r.ok ? undefined : r.reason };
+      if (headlines.length) toMem('q:' + q.toLowerCase(), bodyQ);
+      return NextResponse.json(bodyQ, { status: 200, headers: { 'Cache-Control': PRIVATE } });
     }
+
+    const memKey = 'f:' + hours;
+    const cached = !showDebug && fromMem(memKey);
+    if (cached) return NextResponse.json(cached, { status: 200, headers: { 'Cache-Control': PRIVATE } });
 
     const topics = await Promise.all(TOPIC_ORDER.map(async (id) => {
       const { items, totalQueries, failedQueries, failReasons, debug } = await fetchTopic(id, hours);
@@ -536,18 +561,14 @@ export async function GET(req) {
       };
     }));
 
-    // Hasil yang kosong/gagal jangan disimpan di cache CDN, supaya refresh berikutnya langsung coba lagi
+    // Hasil yang kosong/gagal tidak disimpan, supaya refresh berikutnya langsung coba lagi
     const totalBerita = topics.reduce((n, t) => n + t.headlines.length, 0);
     const topikGagal = topics.filter(t => t.error).length;
     const hasilJelek = totalBerita === 0 || topikGagal >= topics.length / 2;
-    const cacheHeader = (showDebug || hasilJelek)
-      ? 'no-store'
-      : `public, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=${CACHE_SECONDS * 2}`;
+    const body = { success: true, filter: filterRaw, hours, lastSync: new Date().toISOString(), totalBerita, topics };
+    if (!showDebug && !hasilJelek) toMem(memKey, body);
 
-    return NextResponse.json(
-      { success: true, filter: filterRaw, hours, lastSync: new Date().toISOString(), totalBerita, topics },
-      { status: 200, headers: { 'Cache-Control': cacheHeader } }
-    );
+    return NextResponse.json(body, { status: 200, headers: { 'Cache-Control': PRIVATE } });
   } catch (e) {
     return NextResponse.json(
       { success: false, error: String(e), topics: [] },

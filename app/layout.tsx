@@ -3,10 +3,10 @@ import type { Metadata, Viewport } from 'next';
 import PwaRegister from './pwa-register';
 
 export const metadata: Metadata = {
-  title: 'Public Trend Radar',
+  title: 'Monitoring Isu Publik',
   description: 'Monitoring isu publik terupdate',
-  applicationName: 'Trend Radar',
-  appleWebApp: { capable: true, title: 'Trend Radar', statusBarStyle: 'black-translucent' },
+  applicationName: 'Monitoring Isu Publik',
+  appleWebApp: { capable: true, title: 'Isu Publik', statusBarStyle: 'black-translucent' },
   icons: {
     icon: [
       { url: '/icons/favicon-48.png', sizes: '48x48', type: 'image/png' },

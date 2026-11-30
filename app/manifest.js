@@ -2,8 +2,8 @@
 export default function manifest() {
   return {
     id: '/',
-    name: 'Public Trend Radar',
-    short_name: 'Trend Radar',
+    name: 'Monitoring Isu Publik',
+    short_name: 'Isu Publik',
     description: 'Monitoring isu publik terupdate',
     lang: 'id',
     start_url: '/',

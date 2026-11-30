@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import RadarMobile from './radar-mobile';
+import LoginScreen from './login-screen';
 
 // ============================================================
 // PUBLIC TREND RADAR - page.js (versi klasifikasi per isu)
@@ -214,7 +215,41 @@ function IsuBadges({ c }) {
 // Id khusus untuk popup "semua topik" (dibuka dari legenda 🔥 ⚡ ❤️ 💬 di atas)
 const ALL_ID = '__semua_topik__';
 
+// ---------- Gerbang login ----------
+// Cek tiket login dulu; kalau belum masuk (atau dikeluarkan karena login di perangkat lain) tampilkan layar masuk.
 export default function Page() {
+  const [auth, setAuth] = useState({ state: 'checking', user: '' });
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => { if (!alive) return; setAuth(ok && d.ok ? { state: 'ok', user: d.user } : { state: d?.reason === 'kicked' ? 'kicked' : 'login', user: d?.user || '' }); })
+      .catch(() => { if (alive) setAuth({ state: 'login', user: '' }); });
+    return () => { alive = false; };
+  }, []);
+
+  if (auth.state === 'checking') {
+    return (
+      <div style={{ minHeight: '100dvh', background: '#0a0a0f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <img src="/logo.png" alt="Memuat" width={96} height={96} style={{ opacity: 0.85 }} />
+      </div>
+    );
+  }
+  if (auth.state !== 'ok') {
+    return (
+      <LoginScreen
+        key={auth.state}
+        kicked={auth.state === 'kicked'}
+        kickedUser={auth.user}
+        onSuccess={(user) => setAuth({ state: 'ok', user })}
+      />
+    );
+  }
+  return <RadarApp onUnauthorized={(reason, user) => setAuth({ state: reason === 'kicked' ? 'kicked' : 'login', user: user || auth.user })} />;
+}
+
+function RadarApp({ onUnauthorized }) {
   const [trendTimeFilter, setTrendTimeFilter] = useState('3 Jam');
   const [trendTopics, setTrendTopics] = useState([]);
   const [trendLoading, setTrendLoading] = useState(false);
@@ -234,6 +269,7 @@ export default function Page() {
       try {
         const res = await fetch(`/api/trend-radar?filter=${encodeURIComponent(trendTimeFilter)}`);
         const data = await res.json();
+        if (res.status === 401) { onUnauthorized?.(data?.reason, data?.user); return; }
         if (data?.topics) { setTrendTopics(data.topics); setFetchError(false); setLastSync(data.lastSync ? new Date(data.lastSync) : new Date()); }
         else setFetchError(true);
       } catch { setFetchError(true); }
@@ -382,7 +418,7 @@ export default function Page() {
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
           <h2 className="brand-title" style={{ fontSize: '32px', fontWeight: '800', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', whiteSpace: 'nowrap' }}>
             <img src="/logo.png" alt="" width={52} height={52} className="brand-logo" style={{ width: '52px', height: '52px', flexShrink: 0 }} />
-            <span>Public Trend Radar</span>
+            <span>Monitoring Isu Publik</span>
           </h2>
           <p style={{ color: '#8b949e', fontSize: '14px', marginTop: '6px' }}>Monitoring isu publik terupdate - REAL TIME.</p>
           <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 
 // ============================================================
-// Tampilan HP Public Trend Radar: tab Dashboard, Topik, Cari,
+// Tampilan HP Monitoring Isu Publik: tab Dashboard, Topik, Cari,
 // plus halaman topik (layar penuh) saat sebuah topik di-tap.
 // Hanya tampil di layar < 768px (diatur CSS di page.js).
 // Data & logika klasifikasi tetap dari page.js (dikirim lewat props).
@@ -372,7 +372,7 @@ export default function RadarMobile({ topics, allTopic, trendTimeFilter, setTren
       <div className="m-brand">
         <img src="/logo.png" alt="" width={48} height={48} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 className="m-title">Public Trend Radar</h1>
+          <h1 className="m-title">Monitoring Isu Publik</h1>
           <div className="m-live"><span className={dotCls}></span>{syncText}</div>
         </div>
         <button type="button" className="m-icon-btn" onClick={onRefresh} disabled={loading} aria-label="Perbarui data"><IconRefresh spin={loading} /></button>

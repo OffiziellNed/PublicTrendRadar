@@ -15,7 +15,8 @@
     "recharts": "latest",
     "lucide-react": "latest",
     "cheerio": "latest",
-    "@extractus/article-extractor": "^8.0.14"
+    "@extractus/article-extractor": "^8.0.14",
+    "@vercel/blob": "^1.0.0"
   },
   "devDependencies": {
     "typescript": "^5",
