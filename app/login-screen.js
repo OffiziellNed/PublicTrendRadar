@@ -14,9 +14,13 @@ const CSS = `
 .lg-field { display: flex; flex-direction: column; gap: 8px; }
 .lg-field > span { font-size: 14px; font-weight: 600; color: #c9d1d9; }
 .lg-input { height: 54px; border-radius: 14px; border: 1px solid #252b35; background: #12161d; display: flex; align-items: center; padding: 0 6px 0 16px; }
-.lg-input:focus-within { border-color: #58a6ff; }
+.lg-input:focus-within { border-color: #58a6ff; box-shadow: 0 0 0 1px #58a6ff; }
 .lg-input.err { border-color: #f87171; }
-.lg-input input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; color: #e6edf3; font: 500 17px 'Geist', system-ui, sans-serif; }
+.lg-input input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; box-shadow: none; background: transparent; color: #e6edf3; font: 500 17px 'Geist', system-ui, sans-serif; border-radius: 0; -webkit-appearance: none; appearance: none; padding: 0; margin: 0; }
+.lg-input input:focus, .lg-input input:focus-visible { outline: none; box-shadow: none; }
+.lg-input input:-webkit-autofill, .lg-input input:-webkit-autofill:hover, .lg-input input:-webkit-autofill:focus, .lg-input input:-webkit-autofill:active {
+  -webkit-text-fill-color: #e6edf3; caret-color: #e6edf3; -webkit-box-shadow: 0 0 0 1000px #12161d inset; box-shadow: 0 0 0 1000px #12161d inset; transition: background-color 9999s ease-out 0s;
+}
 .lg-input input::placeholder { color: #6e7681; }
 .lg-eye { width: 44px; height: 44px; border: none; background: transparent; color: #8b949e; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; border-radius: 10px; }
 .lg-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: 15px; color: #c9d1d9; }
@@ -30,7 +34,7 @@ const CSS = `
 .lg-kick h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 .lg-kick p { margin: 0; font-size: 16px; color: #a3acb7; line-height: 1.5; }
 .lg-kick .sm { font-size: 13px; color: #6e7681; }
-button:focus-visible, input:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+.lg-btn:focus-visible, .lg-eye:focus-visible, .lg-check input:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
 `;
 
 const IconEye = ({ off }) => (

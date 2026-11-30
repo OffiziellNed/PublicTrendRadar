@@ -229,6 +229,28 @@ export default function Page() {
     return () => { alive = false; };
   }, []);
 
+  // Selama sudah masuk: cek tiap 20 detik dan setiap aplikasi dibuka lagi.
+  // Kalau akun dipakai login di perangkat lain, langsung tampil layar "dipakai di perangkat lain".
+  useEffect(() => {
+    if (auth.state !== 'ok') return;
+    let alive = true;
+    const cek = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const r = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (r.status === 401 && alive) {
+          const d = await r.json().catch(() => ({}));
+          setAuth({ state: d?.reason === 'kicked' ? 'kicked' : 'login', user: d?.user || '' });
+        }
+      } catch {}
+    };
+    const id = setInterval(cek, 20000);
+    const onShow = () => { if (document.visibilityState === 'visible') cek(); };
+    document.addEventListener('visibilitychange', onShow);
+    window.addEventListener('focus', cek);
+    return () => { alive = false; clearInterval(id); document.removeEventListener('visibilitychange', onShow); window.removeEventListener('focus', cek); };
+  }, [auth.state]);
+
   if (auth.state === 'checking') {
     return (
       <div style={{ minHeight: '100dvh', background: '#0a0a0f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
